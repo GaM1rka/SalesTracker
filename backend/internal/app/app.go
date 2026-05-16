@@ -2,8 +2,10 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"salestracker/backend/internal/config"
 	"salestracker/backend/internal/httpapi"
@@ -18,7 +20,7 @@ type App struct {
 }
 
 func New(ctx context.Context, cfg config.Config, logger *slog.Logger) (*App, error) {
-	store, err := postgres.New(ctx, cfg.DatabaseURL)
+	store, err := connectPostgres(ctx, cfg.DatabaseURL, logger)
 	if err != nil {
 		return nil, err
 	}
@@ -41,4 +43,29 @@ func (a *App) Handler() http.Handler {
 
 func (a *App) Close() {
 	a.store.Close()
+}
+
+func connectPostgres(ctx context.Context, databaseURL string, logger *slog.Logger) (*postgres.Store, error) {
+	const attempts = 20
+
+	var lastErr error
+	for attempt := 1; attempt <= attempts; attempt++ {
+		store, err := postgres.New(ctx, databaseURL)
+		if err == nil {
+			return store, nil
+		}
+
+		lastErr = err
+		logger.Warn("postgres connection failed, retrying", "attempt", attempt, "max_attempts", attempts, "error", err)
+
+		timer := time.NewTimer(time.Second)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return nil, ctx.Err()
+		case <-timer.C:
+		}
+	}
+
+	return nil, fmt.Errorf("connect postgres after %d attempts: %w", attempts, lastErr)
 }

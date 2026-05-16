@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SalesTracker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>SalesTracker</h1>
+          <p>Записи доходов и расходов с аналитикой по PostgreSQL</p>
+        </div>
+        <a class="button secondary" id="csvLink" href="http://localhost:8080/items.csv">CSV</a>
+      </header>
+
+      <section class="workspace">
+        <form class="panel form" id="itemForm">
+          <input type="hidden" id="itemId" />
+          <div class="panel-head">
+            <h2 id="formTitle">Новая запись</h2>
+            <button class="icon-button hidden" id="cancelEdit" type="button" title="Отменить редактирование">×</button>
+          </div>
+
+          <label>
+            Тип
+            <select id="type" required>
+              <option value="income">Доход</option>
+              <option value="expense">Расход</option>
+            </select>
+          </label>
+
+          <label>
+            Сумма
+            <input id="amount" type="number" min="0" step="0.01" placeholder="2500.00" required />
+          </label>
+
+          <label>
+            Категория
+            <input id="category" type="text" maxlength="80" placeholder="sales" required />
+          </label>
+
+          <label>
+            Дата
+            <input id="occurredAt" type="date" required />
+          </label>
+
+          <label>
+            Заметка
+            <textarea id="note" rows="3" maxlength="500" placeholder="Необязательно"></textarea>
+          </label>
+
+          <button class="button primary" type="submit">Сохранить</button>
+          <p class="message" id="formMessage"></p>
+        </form>
+
+        <section class="panel analytics-panel">
+          <div class="panel-head">
+            <h2>Аналитика</h2>
+            <button class="button secondary" id="refreshAnalytics" type="button">Обновить</button>
+          </div>
+
+          <div class="filters compact">
+            <label>
+              С
+              <input id="analyticsFrom" type="date" />
+            </label>
+            <label>
+              По
+              <input id="analyticsTo" type="date" />
+            </label>
+            <label>
+              Группировка
+              <select id="groupBy">
+                <option value="">Без группировки</option>
+                <option value="day">По дням</option>
+                <option value="week">По неделям</option>
+                <option value="month">По месяцам</option>
+                <option value="category">По категориям</option>
+                <option value="type">По типу</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="metrics" id="metrics"></div>
+          <canvas id="analyticsChart" height="180"></canvas>
+        </section>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="panel-head">
+          <h2>Записи</h2>
+          <button class="button secondary" id="refreshItems" type="button">Обновить</button>
+        </div>
+
+        <div class="filters">
+          <label>
+            С
+            <input id="filterFrom" type="date" />
+          </label>
+          <label>
+            По
+            <input id="filterTo" type="date" />
+          </label>
+          <label>
+            Тип
+            <select id="filterType">
+              <option value="">Все</option>
+              <option value="income">Доход</option>
+              <option value="expense">Расход</option>
+            </select>
+          </label>
+          <label>
+            Категория
+            <input id="filterCategory" type="text" placeholder="sales" />
+          </label>
+          <label>
+            Сортировка
+            <select id="sort">
+              <option value="occurred_at">Дата</option>
+              <option value="amount">Сумма</option>
+              <option value="category">Категория</option>
+              <option value="type">Тип</option>
+              <option value="created_at">Создано</option>
+            </select>
+          </label>
+          <label>
+            Порядок
+            <select id="order">
+              <option value="desc">Убывание</option>
+              <option value="asc">Возрастание</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Дата</th>
+                <th>Тип</th>
+                <th>Категория</th>
+                <th>Сумма</th>
+                <th>Заметка</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+        </div>
+        <p class="message" id="tableMessage"></p>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
